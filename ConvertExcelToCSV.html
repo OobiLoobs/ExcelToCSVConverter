@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Convert Excel Column to CSV</title>
+    <!-- <link rel="stylesheet" href="style.css"> -->
+    <style>
+      *,
+      *::after,
+      *::before {
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: #283131;
+      }
+
+      #output {
+        box-sizing: border-box;
+        word-break: break-word;
+      }
+
+      .title-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        align-self: stretch;
+        width: 88%;
+        max-width: 1255px;
+        margin: 40px auto 18px auto;
+      }
+
+      .title {
+        color: #eff4ed;
+        font-family: system-ui;
+        font-size: 30px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 30px; /* 136.364% */
+        letter-spacing: -0.55px;
+        margin: 0;
+      }
+
+      .title-desc {
+        display: flex;
+        padding: 5px 9px;
+        align-items: center;
+        gap: 6px;
+
+        border-radius: 6px;
+        background: #556969;
+
+        color: #eff4ed;
+        font-family: system-ui;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 14px; /* 140% */
+        letter-spacing: 0.55px;
+
+        svg {
+          stroke-width: 1;
+        }
+      }
+
+      .title-label::before {
+        content: "";
+        background-image: url("data:image");
+      }
+
+      .conversion-panel-all {
+        display: flex;
+        align-items: stretch;
+        width: 90%;
+        max-width: 1280px;
+        margin: 0 auto;
+        margin-bottom: 34px;
+
+        border-radius: 16px;
+        border: 1px solid #d8e1d5;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .input-panel {
+        display: flex;
+        padding: 22px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        flex: 1 1 0;
+        min-width: 0px;
+
+        background: #fff;
+      }
+
+      .output-panel {
+        display: flex;
+        padding: 22px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        flex: 1 1 0;
+        min-width: 0px;
+
+        border-left: 1px solid #d8e1d5;
+        background: #f0f5ee;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        align-self: stretch;
+      }
+
+      .panel-title {
+        color: #152e24;
+        font-family: Inter, system-ui;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 24px; /* 150% */
+        letter-spacing: -0.25px;
+      }
+
+      #stepOne::before {
+        content: "01"; /* The number inside the box */
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 6px;
+        justify-content: center;
+        margin-right: 9px;
+        width: 28px;
+        height: 28px;
+        border-radius: 5px;
+        background: #eef3ec;
+
+        /* Number Font style */
+        color: #315a43;
+        font-family: system-ui;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 15px; /* 150% */
+      }
+
+      .panel-desc {
+        color: #4a6554;
+        font-family: system-ui;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 15px; /* 150% */
+        letter-spacing: 0.45px;
+      }
+
+      .editor-container {
+        display: flex;
+        overflow: hidden;
+        width: 100%;
+        max-width: 600px;
+        height: 200px;
+        font-family: "IBM Plex Mono", monospace, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+
+        border-radius: 9px;
+        border: 1px solid #d5dfd2;
+        background: #f8faf7;
+      }
+
+      .line-numbers {
+        background: #eff4ed;
+        color: #888;
+        padding: 10px 8px;
+        text-align: right;
+        user-select: none; /* Prevents highlighting numbers when selecting text */
+        border-right: 1px solid #dce5d9;
+        overflow: hidden; /* Hides scrollbar on the numbers column */
+      }
+
+      #userInput {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 10px;
+        resize: none; /* Optional: prevents breaking the wrapper layout */
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        white-space: pre; /* Prevents soft-wrapping from throwing off line counts */
+        overflow-x: auto;
+      }
+
+      .extended-desc {
+        color: #496052;
+        font-family: system-ui;
+        font-size: 13px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 20px; /* 153.846% */
+      }
+
+      #stepTwo::before {
+        content: "02"; /* The number inside the box */
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 6px;
+        justify-content: center;
+        margin-right: 9px;
+        width: 28px;
+        height: 28px;
+        border-radius: 5px;
+        background: #bdd3b5;
+
+        /* Number Font style */
+        color: #315a43;
+        font-family: system-ui;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 15px; /* 150% */
+      }
+
+      .output-text-container {
+        display: flex;
+        overflow: hidden;
+        width: 100%;
+        max-width: 600px;
+        height: 200px;
+        font-family: "IBM Plex Mono", system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+
+        border-radius: 9px;
+        border: 1px solid #d5dfd2;
+        background: #f8faf7;
+      }
+
+      .outputText {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 10px;
+        resize: none; /* Optional: prevents breaking the wrapper layout */
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+
+        overflow-x: auto;
+      }
+
+      .editor-container:focus-within {
+        border-color: #72977a;
+        box-shadow: 0 0 0 3px rgba(114, 151, 122, 0.15);
+      }
+
+      .icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        margin-left: auto;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+
+        background: #c7f38a;
+        color: #152e24;
+
+        font-family: system-ui;
+        font-size: 12px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+          background-color 150ms ease,
+          transform 150ms ease;
+      }
+
+      #copy-label {
+        color: #173326;
+        font-family: system-ui;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 20px; /* 142.857% */
+      }
+
+      .copy-button:hover:not(:disabled) {
+        background: #b9e779;
+      }
+
+      .copy-button:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .copy-button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .copy-button:focus-visible {
+        outline: 2px solid #315a43;
+        outline-offset: 3px;
+      }
+
+      .foot {
+        display: flex;
+        padding-top: 18px;
+        justify-content: space-between;
+        align-items: center;
+        align-self: stretch;
+        width: 90%;
+        max-width: 1280px;
+        margin: auto;
+
+        border-top: 1px solid #d8e1d5;
+      }
+
+      .tip-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: auto 10px;
+        gap: 8px;
+      }
+
+      .tip {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Open Sans",
+          "Helvetica Neue",
+          sans-serif;
+        color: #d8e1d5;
+        font-size: 0.85rem;
+      }
+
+      .foot-explanation {
+        margin: auto 10px;
+
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Open Sans",
+          "Helvetica Neue",
+          sans-serif;
+        color: #d8e1d5;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="title-container">
+      <h1 class="title">Excel &rarr; CSV Converter</h1>
+      <div class="title-desc">
+        <svg class="icon" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3.5 1.5H8.5C9.32843 1.5 10 2.17157 10 3V9C10 9.82843 9.32843 10.5 8.5 10.5H3.5C2.67157 10.5 2 9.82843 2 9V3C2 2.17157 2.67157 1.5 3.5 1.5Z" stroke="#eff4ed"/>
+          <path d="M2 4.5H10ZM2 7.5H10Z" fill="#eff4ed"/>
+          <path d="M2 4.5H10M2 7.5H10" stroke="#eff4ed"/>
+        </svg>
+        <span class="title-label">SINGLE COLUMN</span>
+      </div>
+    </header>
+
+    <article class="conversion-panel-all">
+      <div class="input-panel">
+        <header class="panel-header">
+          <h2 class="panel-title" id="stepOne">Excel input</h2>
+          <span class="panel-desc">ONE CELL PER LINE</span>
+        </header>
+        <div class="editor-container">
+          <div class="line-numbers" id="lineNumbers">1</div>
+          <textarea id="userInput" placeholder="Paste Excel data..."></textarea>
+        </div>
+        <p class="extended-desc">Paste a single column from Excel.</p>
+      </div>
+
+      <div class="output-panel">
+        <header class="panel-header">
+          <h2 class="panel-title" id="stepTwo">CSV output</h2>
+          <span class="panel-desc">COMMA-SEPARATED</span>
+        </header>
+        <div class="output-text-container">
+          <textarea
+            class="outputText"
+            id="output"
+            placeholder="Nothing to see here..."
+            readonly
+          ></textarea>
+        </div>
+        <button id="copy-btn" class="copy-button" type="button">
+          <svg
+            class="icon"
+            id="copy-svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6.8 5.5H12.2C12.918 5.5 13.5 6.08203 13.5 6.8V12.2C13.5 12.918 12.918 13.5 12.2 13.5H6.8C6.08203 13.5 5.5 12.918 5.5 12.2V6.8C5.5 6.08203 6.08203 5.5 6.8 5.5Z"
+              stroke-width="1.35"
+              stroke="#173326"
+            />
+            <path
+              d="M3 10V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3H10"
+              stroke-width="1.35"
+              stroke-linecap="round"
+              stroke="#173326"
+            />
+          </svg>
+          <span id="copy-label">Copy CSV</span>
+        </button>
+      </div>
+    </article>
+
+    <footer class="foot">
+      <div class="tip-bar">
+        <svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14.4 7.99998C14.4 11.5346 11.5346 14.4 7.99998 14.4C4.46535 14.4 1.59998 11.5346 1.59998 7.99998C1.59998 4.46535 4.46535 1.59998 7.99998 1.59998C11.5346 1.59998 14.4 4.46535 14.4 7.99998Z" stroke-width="1.25" stroke="#d8e1d5"/>
+          <path d="M8 7.40002V10.8Z" fill="#d8e1d5"/>
+          <path d="M8 7.40002V10.8" stroke-width="1.25" stroke-linecap="round" stroke="#d8e1d5"/>
+          <path d="M8 6.15002C8.41421 6.15002 8.75 5.81424 8.75 5.40002C8.75 4.98581 8.41421 4.65002 8 4.65002C7.58579 4.65002 7.25 4.98581 7.25 5.40002C7.25 5.81424 7.58579 6.15002 8 6.15002Z" fill="#d8e1d5"/>
+        </svg>
+        <span class="tip"><strong>Tip</strong>: Leave out the header cell if you don't want it
+          in the CSV.</span
+        >
+      </div>
+      <span class="foot-explanation">OUTPUT: PLAIN TEXT</span>
+    </footer>
+
+    <script>
+      document
+        .getElementById("userInput")
+        .addEventListener("input", function () {
+          const inputText = document.getElementById("userInput").value;
+
+          const processedText = inputText
+            .trim()
+            .replace(/[\r\n\t]+/g, ",\u200B") // Replace tabs and newlines with a space
+            .replace(/ {2,}/g, " ") // Collapse 2 or more spaces into one
+            .trim();
+
+          const outputText = document.getElementById("output");
+
+          outputText.value = processedText;
+        });
+
+      // Copy text to clipboard on click
+      const outputElement = document.getElementById("output");
+      const copyLabel = document.getElementById("copy-label");
+      const copySVG = document.getElementById("copy-svg");
+      copyLabel.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(
+            outputElement.value.replaceAll(/\u200B/g, ""),
+          );
+
+          // Optional: Give the user visual feedback
+          copyLabel.textContent = "Copied!";
+          setTimeout(() => {
+            copyLabel.textContent = "Copy CSV";
+          }, 2000);
+        } catch (err) {
+          console.error("Failed to copy text: ", err);
+          setTimeout(() => {
+            copyLabel.textContent = "Copy CSV";
+          }, 2000);
+        }
+      });
+
+      // Text editor line numbering
+      const textarea = document.getElementById("userInput");
+      const lineNumbers = document.getElementById("lineNumbers");
+
+      function updateLineNumbers() {
+        const lines = textarea.value.split("\n").length;
+        lineNumbers.innerHTML = Array.from(
+          { length: lines },
+          (_, i) => i + 1,
+        ).join("<br>");
+      }
+
+      // Update numbers on input
+      textarea.addEventListener("input", updateLineNumbers);
+
+      // Sync scrolling
+      textarea.addEventListener("scroll", () => {
+        lineNumbers.scrollTop = textarea.scrollTop;
+      });
+
+      window.addEventListener("pageshow", () => {
+        textarea.value = "";
+        outputElement.value = "";
+
+        updateLineNumbers();
+      });
+    </script>
+  </body>
+</html>
