@@ -64,11 +64,6 @@
         }
       }
 
-      .title-label::before {
-        content: "";
-        background-image: url("data:image");
-      }
-
       .conversion-panel-all {
         display: flex;
         align-items: stretch;
@@ -268,11 +263,26 @@
         stroke-linejoin: round;
       }
 
+      .icon-container {
+        position: relative;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .icon-container .icon {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
       .copy-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
+        min-width: 125px;
 
         margin-left: auto;
         padding: 10px 14px;
@@ -302,6 +312,33 @@
         line-height: 20px; /* 142.857% */
       }
 
+      /* Copy button SVG states */
+      .copy-icon {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+
+      .check-icon {
+        opacity: 0;
+        transform: scale(0.4) rotate(-45deg);
+      }
+
+      .copy-button.is-copied .copy-icon {
+        opacity: 0;
+        transform: scale(0.4) rotate(45deg);
+      }
+
+      .copy-button.is-copied .check-icon {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+      /* Animation for SVG */
+      .icon-container .icon {
+        transition:
+          opacity 200ms ease,
+          transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
       .copy-button:hover:not(:disabled) {
         background: #b9e779;
       }
@@ -320,6 +357,10 @@
         outline-offset: 3px;
       }
 
+      .copy-button.is-copied {
+        background-color: #B5F35F;
+      }
+
       .foot {
         display: flex;
         padding-top: 18px;
@@ -329,6 +370,7 @@
         width: 90%;
         max-width: 1280px;
         margin: auto;
+        margin-bottom: 30px;
 
         border-top: 1px solid #d8e1d5;
       }
@@ -376,16 +418,42 @@
         color: #d8e1d5;
         font-size: 0.8rem;
       }
+
+      @media (max-width: 700px) {
+        .conversion-panel-all {
+          flex-direction: column;
+        }
+
+        .output-panel {
+          border-left: none;
+          border-top: 1px solid #d8e1d5;
+        }
+
+        .input-panel,
+        .output-panel {
+          width: 100%;
+        }
+      }
     </style>
   </head>
   <body>
     <header class="title-container">
       <h1 class="title">Excel &rarr; CSV Converter</h1>
       <div class="title-desc">
-        <svg class="icon" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3.5 1.5H8.5C9.32843 1.5 10 2.17157 10 3V9C10 9.82843 9.32843 10.5 8.5 10.5H3.5C2.67157 10.5 2 9.82843 2 9V3C2 2.17157 2.67157 1.5 3.5 1.5Z" stroke="#eff4ed"/>
-          <path d="M2 4.5H10ZM2 7.5H10Z" fill="#eff4ed"/>
-          <path d="M2 4.5H10M2 7.5H10" stroke="#eff4ed"/>
+        <svg
+          class="icon"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M3.5 1.5H8.5C9.32843 1.5 10 2.17157 10 3V9C10 9.82843 9.32843 10.5 8.5 10.5H3.5C2.67157 10.5 2 9.82843 2 9V3C2 2.17157 2.67157 1.5 3.5 1.5Z"
+            stroke="#eff4ed"
+          />
+          <path d="M2 4.5H10ZM2 7.5H10Z" fill="#eff4ed" />
+          <path d="M2 4.5H10M2 7.5H10" stroke="#eff4ed" />
         </svg>
         <span class="title-label">SINGLE COLUMN</span>
       </div>
@@ -418,27 +486,46 @@
           ></textarea>
         </div>
         <button id="copy-btn" class="copy-button" type="button">
-          <svg
-            class="icon"
-            id="copy-svg"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M6.8 5.5H12.2C12.918 5.5 13.5 6.08203 13.5 6.8V12.2C13.5 12.918 12.918 13.5 12.2 13.5H6.8C6.08203 13.5 5.5 12.918 5.5 12.2V6.8C5.5 6.08203 6.08203 5.5 6.8 5.5Z"
-              stroke-width="1.35"
-              stroke="#173326"
-            />
-            <path
-              d="M3 10V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3H10"
-              stroke-width="1.35"
-              stroke-linecap="round"
-              stroke="#173326"
-            />
-          </svg>
+          <span class="icon-container">
+            <svg
+              class="icon copy-icon"
+              id="copy-svg"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6.8 5.5H12.2C12.918 5.5 13.5 6.08203 13.5 6.8V12.2C13.5 12.918 12.918 13.5 12.2 13.5H6.8C6.08203 13.5 5.5 12.918 5.5 12.2V6.8C5.5 6.08203 6.08203 5.5 6.8 5.5Z"
+                stroke-width="1.35"
+                stroke="#173326"
+              />
+              <path
+                d="M3 10V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3H10"
+                stroke-width="1.35"
+                stroke-linecap="round"
+                stroke="#173326"
+              />
+            </svg>
+
+            <svg 
+              class="icon check-icon"
+              id="check-svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M20.6097 5.20743C21.0475 5.54416 21.1294 6.17201 20.7926 6.60976L10.7926 19.6098C10.6172 19.8378 10.352 19.9793 10.0648 19.9979C9.77765 20.0166 9.49637 19.9106 9.29289 19.7072L4.29289 14.7072C3.90237 14.3166 3.90237 13.6835 4.29289 13.2929C4.68342 12.9024 5.31658 12.9024 5.70711 13.2929L9.90178 17.4876L19.2074 5.39034C19.5441 4.95258 20.172 4.87069 20.6097 5.20743Z"
+                fill="#000000"
+              />
+            </svg>
+          </span>
           <span id="copy-label">Copy CSV</span>
         </button>
       </div>
@@ -446,13 +533,33 @@
 
     <footer class="foot">
       <div class="tip-bar">
-        <svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M14.4 7.99998C14.4 11.5346 11.5346 14.4 7.99998 14.4C4.46535 14.4 1.59998 11.5346 1.59998 7.99998C1.59998 4.46535 4.46535 1.59998 7.99998 1.59998C11.5346 1.59998 14.4 4.46535 14.4 7.99998Z" stroke-width="1.25" stroke="#d8e1d5"/>
-          <path d="M8 7.40002V10.8Z" fill="#d8e1d5"/>
-          <path d="M8 7.40002V10.8" stroke-width="1.25" stroke-linecap="round" stroke="#d8e1d5"/>
-          <path d="M8 6.15002C8.41421 6.15002 8.75 5.81424 8.75 5.40002C8.75 4.98581 8.41421 4.65002 8 4.65002C7.58579 4.65002 7.25 4.98581 7.25 5.40002C7.25 5.81424 7.58579 6.15002 8 6.15002Z" fill="#d8e1d5"/>
+        <svg
+          class="icon"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M14.4 7.99998C14.4 11.5346 11.5346 14.4 7.99998 14.4C4.46535 14.4 1.59998 11.5346 1.59998 7.99998C1.59998 4.46535 4.46535 1.59998 7.99998 1.59998C11.5346 1.59998 14.4 4.46535 14.4 7.99998Z"
+            stroke-width="1.25"
+            stroke="#d8e1d5"
+          />
+          <path d="M8 7.40002V10.8Z" fill="#d8e1d5" />
+          <path
+            d="M8 7.40002V10.8"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke="#d8e1d5"
+          />
+          <path
+            d="M8 6.15002C8.41421 6.15002 8.75 5.81424 8.75 5.40002C8.75 4.98581 8.41421 4.65002 8 4.65002C7.58579 4.65002 7.25 4.98581 7.25 5.40002C7.25 5.81424 7.58579 6.15002 8 6.15002Z"
+            fill="#d8e1d5"
+          />
         </svg>
-        <span class="tip"><strong>Tip</strong>: Leave out the header cell if you don't want it
+        <span class="tip"
+          ><strong>Tip</strong>: Leave out the header cell if you don't want it
           in the CSV.</span
         >
       </div>
@@ -479,16 +586,18 @@
       // Copy text to clipboard on click
       const outputElement = document.getElementById("output");
       const copyLabel = document.getElementById("copy-label");
-      const copySVG = document.getElementById("copy-svg");
-      copyLabel.addEventListener("click", async () => {
+      const copyButton = document.getElementById("copy-btn");
+      copyButton.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(
             outputElement.value.replaceAll(/\u200B/g, ""),
           );
 
           // Optional: Give the user visual feedback
+          copyButton.classList.add("is-copied");
           copyLabel.textContent = "Copied!";
           setTimeout(() => {
+            copyButton.classList.remove("is-copied");
             copyLabel.textContent = "Copy CSV";
           }, 2000);
         } catch (err) {
